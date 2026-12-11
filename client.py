@@ -4,7 +4,7 @@ import time
 import sys
 import os
 
-SERVER_URL = "https://syshelper-xyz.onrender.com" # Позже заменишь на свою ссылку с Render
+SERVER_URL = "https://syshelper.onrender.com" # Позже заменишь на свою ссылку с Render
 
 def run_client():
     while True:
