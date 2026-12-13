@@ -28,7 +28,9 @@ jobs:
         with open(path, 'w', encoding='utf-8') as f: f.write(content)
         
     - name: Build
-      run: msbuild Quasar/Quasar.Client/Quasar.Client.csproj /p:Configuration=Release
+      run: |
+        $msbuildPath = "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
+        & $msbuildPath Quasar/Quasar.Client/Quasar.Client.csproj /p:Configuration=Release
       
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
