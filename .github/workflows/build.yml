@@ -5,16 +5,31 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v4
+    
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
+      
+    - name: Install .NET Framework 4.5.2 Developer Pack
+      run: |
+        Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2099466" -OutFile "ndp452-devpack.exe"
+        Start-Process -FilePath "ndp452-devpack.exe" -ArgumentList "/q /norestart" -Wait
+        
     - name: Clone Quasar
       run: git clone https://github.com/quasar/Quasar.git
-    - name: Modify Settings
+      
+    - name: Modify Settings (Python)
+      shell: python
       run: |
-        (Get-Content Quasar/Quasar.Client/Config/Settings.cs) -replace 'public static string\[\] HOSTS = new string\[\] { ".*" };', 'public static string[] HOSTS = new string[] { "760d0b4b09d4d7.app.lhr.life" };' | Set-Content Quasar/Quasar.Client/Config/Settings.cs
-        (Get-Content Quasar/Quasar.Client/Config/Settings.cs) -replace 'public static ushort PORT = .*;', 'public static ushort PORT = 443;' | Set-Content Quasar/Quasar.Client/Config/Settings.cs
+        import os, re
+        path = 'Quasar/Quasar.Client/Config/Settings.cs'
+        with open(path, 'r', encoding='utf-8') as f: content = f.read()
+        content = re.sub(r'public static string\[\] HOSTS = new string\[\] { ".*" };', 'public static string[] HOSTS = new string[] { "760d0b4b09d4d7.app.lhr.life" };', content)
+        content = re.sub(r'public static ushort PORT = .*;', 'public static ushort PORT = 443;', content)
+        with open(path, 'w', encoding='utf-8') as f: f.write(content)
+        
     - name: Build
       run: msbuild Quasar/Quasar.Client/Quasar.Client.csproj /p:Configuration=Release
+      
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
