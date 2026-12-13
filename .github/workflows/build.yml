@@ -9,14 +9,14 @@ jobs:
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
       
-    - name: Install .NET Framework 4.5.2 Developer Pack
-      run: |
-        Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=2099466" -OutFile "ndp452-devpack.exe"
-        Start-Process -FilePath "ndp452-devpack.exe" -ArgumentList "/q /norestart" -Wait
-        
     - name: Clone Quasar
       run: git clone https://github.com/quasar/Quasar.git
       
+    - name: Modify Project Target to .NET 4.8
+      run: |
+        (Get-Content Quasar/Quasar.Client/Quasar.Client.csproj) -replace '<TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>', '<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>' | Set-Content Quasar/Quasar.Client/Quasar.Client.csproj
+        (Get-Content Quasar/Quasar.Common/Quasar.Common.csproj) -replace '<TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>', '<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>' | Set-Content Quasar/Quasar.Common/Quasar.Common.csproj
+
     - name: Modify Settings (Python)
       shell: python
       run: |
