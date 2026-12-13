@@ -4,9 +4,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v1.1
+      uses: microsoft/setup-msbuild@v2
     - name: Clone Quasar
       run: git clone https://github.com/quasar/Quasar.git
     - name: Modify Settings
@@ -16,7 +16,7 @@ jobs:
     - name: Build
       run: msbuild Quasar/Quasar.Client/Quasar.Client.csproj /p:Configuration=Release
     - name: Upload Artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: Quasar-Client
         path: Quasar/Quasar.Client/bin/Release/Quasar.Client.exe
