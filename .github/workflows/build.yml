@@ -1,0 +1,22 @@
+name: Build Quasar Client
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v1.1
+    - name: Clone Quasar
+      run: git clone https://github.com/quasar/Quasar.git
+    - name: Modify Settings
+      run: |
+        (Get-Content Quasar/Quasar.Client/Config/Settings.cs) -replace 'public static string\[\] HOSTS = new string\[\] { ".*" };', 'public static string[] HOSTS = new string[] { "760d0b4b09d4d7.app.lhr.life" };' | Set-Content Quasar/Quasar.Client/Config/Settings.cs
+        (Get-Content Quasar/Quasar.Client/Config/Settings.cs) -replace 'public static ushort PORT = .*;', 'public static ushort PORT = 443;' | Set-Content Quasar/Quasar.Client/Config/Settings.cs
+    - name: Build
+      run: msbuild Quasar/Quasar.Client/Quasar.Client.csproj /p:Configuration=Release
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: Quasar-Client
+        path: Quasar/Quasar.Client/bin/Release/Quasar.Client.exe
